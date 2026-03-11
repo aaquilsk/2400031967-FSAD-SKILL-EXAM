@@ -1,0 +1,54 @@
+package com.klef.fsad.exam;
+
+public class ClientDemo {
+
+}
+
+
+import javax.persistence.*;
+import org.hibernate.*;
+import org.hibernate.cfg.Configuration;
+import java.util.Date;
+
+@Entity
+class Movie
+{
+    @Id
+    int id;
+    String name;
+    Date date;
+    String status;
+}
+
+public class ClientDemo
+{
+    public static void main(String[] args)
+    {
+        SessionFactory sf = new Configuration().configure().buildSessionFactory();
+        Session s = sf.openSession();
+        Transaction t = s.beginTransaction();
+
+        Movie m = new Movie();
+        m.id = 1;
+        m.name = "RRR";
+        m.date = new Date();
+        m.status = "Released";
+
+        s.save(m);
+        t.commit();
+        System.out.println("Movie Inserted");
+
+        s.beginTransaction();
+        Query q = s.createQuery("update Movie set name=?1,status=?2 where id=?3");
+        q.setParameter(1,"RRR Updated");
+        q.setParameter(2,"Blockbuster");
+        q.setParameter(3,1);
+        q.executeUpdate();
+        s.getTransaction().commit();
+
+        System.out.println("Movie Updated");
+
+        s.close();
+        sf.close();
+    }
+}
